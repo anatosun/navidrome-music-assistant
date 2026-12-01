@@ -1,0 +1,100 @@
+{
+  "name": "Music Assistant Sync",
+  "author": "Anatosun",
+  "version": "0.1.0",
+  "description": "Pushes albums added by a Navidrome library scan to Music Assistant, so they show up there without waiting for its periodic sync",
+  "config": {
+    "schema": {
+      "type": "object",
+      "required": ["url", "token"],
+      "properties": {
+        "url": {
+          "type": "string",
+          "title": "Music Assistant URL",
+          "description": "Base URL of the Music Assistant server, e.g. https://mass.example.org or http://192.168.1.10:8095"
+        },
+        "token": {
+          "type": "string",
+          "title": "Music Assistant token",
+          "description": "Long-lived token created in Music Assistant (Settings > Profile)"
+        },
+        "mappings": {
+          "type": "array",
+          "title": "Providers",
+          "description": "Music Assistant providers to update, each with the Navidrome user it logs in as. Leave empty to update every enabled OpenSubsonic provider, finding new albums as the first allowed admin",
+          "items": {
+            "type": "object",
+            "required": ["providerId"],
+            "properties": {
+              "providerId": {
+                "type": "string",
+                "title": "Provider instance ID",
+                "description": "e.g. opensubsonic--AbCd1234"
+              },
+              "user": {
+                "type": "string",
+                "title": "Navidrome user",
+                "description": "Leave empty to use the first admin allowed for this plugin"
+              }
+            }
+          }
+        },
+        "pollInterval": {
+          "type": "integer",
+          "title": "Check interval (seconds)",
+          "description": "How often to check whether a library scan finished",
+          "default": 60,
+          "minimum": 10
+        },
+        "fullSyncThreshold": {
+          "type": "integer",
+          "title": "Full sync threshold",
+          "description": "When a scan adds more albums than this, start a Music Assistant sync of the provider instead of adding albums one by one",
+          "default": 50,
+          "minimum": 0
+        },
+        "fullSyncSchedule": {
+          "type": "string",
+          "title": "Scheduled full sync",
+          "description": "Optional cron expression for a periodic provider sync that also picks up removed and changed items, e.g. '0 4 * * *'. Leave empty to disable"
+        }
+      }
+    },
+    "uiSchema": {
+      "type": "VerticalLayout",
+      "elements": [
+        { "type": "Control", "scope": "#/properties/url" },
+        { "type": "Control", "scope": "#/properties/token", "options": { "format": "password" } },
+        { "type": "Control", "scope": "#/properties/mappings" },
+        {
+          "type": "HorizontalLayout",
+          "elements": [
+            { "type": "Control", "scope": "#/properties/pollInterval" },
+            { "type": "Control", "scope": "#/properties/fullSyncThreshold" }
+          ]
+        },
+        { "type": "Control", "scope": "#/properties/fullSyncSchedule" }
+      ]
+    }
+  },
+  "permissions": {
+    "http": {
+      "reason": "To call the Music Assistant API"
+    },
+    "library": {
+      "reason": "To detect when a library scan finishes"
+    },
+    "subsonicapi": {
+      "reason": "To list the albums added by a scan"
+    },
+    "users": {
+      "reason": "To pick the user the Subsonic API is queried as"
+    },
+    "scheduler": {
+      "reason": "To check periodically for finished scans and run the optional scheduled sync"
+    },
+    "kvstore": {
+      "reason": "To remember the last scan and the newest album already pushed"
+    }
+  }
+}
