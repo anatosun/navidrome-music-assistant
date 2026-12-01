@@ -19,22 +19,24 @@ If Music Assistant is unreachable, the next poll retries.
 
 ## Install
 
-1. **Build** (needs Go 1.25+; TinyGo is used if installed):
+1. **Download** the latest release into Navidrome's plugins folder. By default this is
+   `<DataFolder>/plugins`, e.g. `/data/plugins` in the Docker image:
 
    ```sh
-   make            # runs the tests and builds music-assistant-sync.ndp
+   wget -P /path/to/plugins \
+     https://github.com/Anatosun/navidrome-music-assistant/releases/latest/download/music-assistant-sync.ndp
    ```
 
-2. **Copy the package** into Navidrome's plugins folder. By default this is `<DataFolder>/plugins`,
-   e.g. `/data/plugins` in the Docker image. Plugins are enabled by default; to set things explicitly:
+   The file name is the plugin ID, so keep it as `music-assistant-sync.ndp`.
+   To build it yourself instead, run `make` (needs Go 1.25+; TinyGo is used if installed).
+
+2. **Enable plugins** if needed. They are enabled by default; to set things explicitly:
 
    ```toml
    [Plugins]
    Enabled = true
    Folder = "/path/to/plugins"
    ```
-
-   The file name is the plugin ID, so keep it as `music-assistant-sync.ndp`.
 
 3. **Restart Navidrome** so it picks up the new package. With `Plugins.AutoReload = true`, Navidrome
    watches the folder and loads it without a restart.
@@ -72,6 +74,17 @@ in Music Assistant.
 - Navidrome plugins can't reach private addresses unless the manifest allows them. If Music Assistant is
   on your LAN, set `permissions.http.requiredHosts` in `manifest.json` to its address, e.g.
   `["192.168.1.10"]`, and rebuild. Once that list is set, it is the only allowed list.
+
+## Releasing
+
+Bump `version` in `manifest.json` and commit, then push a matching tag:
+
+```sh
+git tag v0.1.0 && git push origin v0.1.0
+```
+
+The Build workflow tests and packages the plugin, then attaches `music-assistant-sync.ndp` to a
+GitHub release. It fails if the tag doesn't match the manifest version.
 
 ## License
 
